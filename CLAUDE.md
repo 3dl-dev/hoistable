@@ -1,4 +1,4 @@
-# CLAUDE.md, Hoistable (project standing orders)
+# Hoistable
 
 > **We distribute a *skill*, not code.** The skill does everything we outline, and it
 > does it in the *receiver's* session. The skill is the product; iterating it until it is
@@ -24,9 +24,8 @@ is described in `README.md` (thesis + three layers), `docs/operator-model.md`
 interfaces + the substrate handle), and `docs/ops-substrate.md` (the operational model
 + the JIT loop + cost spine).
 
-This file is the **operating posture**: how to *think* while building Hoistable. It
-exists because the same corrections kept being needed. Internalize these and you will
-not need steering; the shape is fundamental, not stylistic.
+The rest of this file is the design shape to keep while building Hoistable; it is
+fundamental, not stylistic.
 
 ## The fundamental shape
 
@@ -107,8 +106,7 @@ not need steering; the shape is fundamental, not stylistic.
    magnitude, never silent. A weaker-but-honest result beats a stronger-sounding claim. Label a rung with the guarantee it *earned*, not the one you wanted.
 
 5. **Re-derive, don't freeze.** The environment, the manifest, the resolution, probed
-   every run, never remembered as a standing fact. (The global continuation-identity
-   rule; it bites hardest on infrastructure. A saved resolution is a replayable recipe,
+   every run, never remembered as a standing fact. (It bites hardest on infrastructure. A saved resolution is a replayable recipe,
    re-validated on replay, not a stored truth.)
 
 6. **The enforcement is the discipline the skill carries; the judgment is you.** The
@@ -125,49 +123,13 @@ not need steering; the shape is fundamental, not stylistic.
    nondeterministic to do; almost always it is better to re-derive in the user's
    environment.)
 
-7. **Hoistable depends on nothing of ours.** `rd`, this harness, a particular model,
-   these are how *we* build Hoistable, not things it ships or requires. Product-level
-   coordination is the resolution store + recipe references, not our tooling.
-
-## Failure modes to catch yourself on (these actually kept happening)
-
-- Proposing a hardcoded or pre-built backend / rung / menu → stop: that is a
-  dependency. Resolve it, or author it just-in-time when a problem needs it.
-- Trying to write a script that "automates the loop" → stop: *you* are the loop; it
-  lives in a skill an agent executes, doing inference in-loop.
-- Saying "here's what now runs" in a way that sounds broader than what is built+tested
-  → stop: separate built-and-tested from designed, out loud, every time.
-- Reaching for `rd` (or any of our tools) as part of the *product* → stop: ours, not
-  Hoistable's.
-- Framing any CLI or `.py` as the product surface, or "proving" the product by
-  running Python at a shell → stop: nobody reaches for commands, the channel is skills,
-  agent-first. The Python is neutral-core enforcement *behind* the skill; the skill an
-  agent invokes is the interface. (This is the drift that keeps happening after a
-  context reset, re-read principle 0.)
-- Labeling a rung or result with a strength/guarantee it did not earn → stop:
-  honest-weaker beats dishonest-strong. Grade it, then label what you measured, and do
-  not wire an unearned rung into the resolvable set.
-- Flattening the project to a first-order app-deploy tool, forgetting the builder nests
-  and the operators are meta-skills → stop: it is a skill *builder* whose output is a
-  self-building skill, delivered agent-first; the grade spans the whole tower, not one
-  app's deploy. (The drift that keeps recurring after a context reset, re-read
-  principle 0.)
-- Grading by running any Python of ours instead of an agent following the emitted skill
-  → that is a builder-side *spine* grade; the product is a receiver *agent* following the
-  emitted skill. Grade the agent-first path before you claim the real thing works.
-- Shipping a recipe that names one backend/substrate/profile the target could resolve
-  several ways → you fixed, not narrowed. Keep it resolved at the user's runtime.
-- Building software in our session that is "general enough" to run in any user, or
-  importing another project's modules to run its logic in our process (the operate.py
-  trap) → stop: the product is a skill the *receiver's* agent runs in *their* session.
-  Compose another operator as a skill or CLI the receiver invokes (`arlo restart the
-  cluster`), never a library you import. The work is done there, in their context, not
-  here.
+7. **Hoistable depends on nothing of ours.** Our development tooling, harness and
+   model are how *we* build Hoistable, not things it ships or requires. Product-level
+   coordination is the resolution store + recipe references.
 
 ## Working here
 
-- Standard `rd` workflow (see the global CLAUDE.md). Track decisions and findings as
-  items; the strength-model and cost-spine decisions are open (see `rd ready`).
+- The strength-model and cost-spine decisions are open.
 - **Ground-source testing.** A rung, a loop, a bundle is not done until a test grades
   it against reality, real dind, a real cluster, a real sandbox, not a mock of the
   thing under test. Substrate tests are gated on the mechanism being present and assert
